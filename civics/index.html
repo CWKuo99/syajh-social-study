@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>誰管誰？公民自學站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 清楚、可信、像一本會回話的公民課本；給八年級自學，句子短。
+   IDEA: 一張「政府權力關係圖」——點一種權力，看它從誰指向誰。
+   PICTURE: 首頁與4-2的互動權力地圖（總統、人民、五院與箭頭），3-3的權力圈圈。
+   COLOUR and TYPE: 紙白底＋墨色字，印章紅為唯一強調；五院各有固定色貫穿全站。Noto Serif TC 標題＋Noto Sans TC 內文。
+   LAYOUT: 頂部導覽列；每節＝重點→互動操作→練習入口；題庫一次一題，作答後立刻回饋與迷思提示。 */
+:root{--bg:#f6f4ee;--card:#fffdf8;--ink:#1c2230;--mute:#596071;--line:#ddd7c8;--soft:#ebe6d8;--accent:#b8322a;--ok:#1d7448;--bad:#b8322a;--node-ink:#fff;
+--xz:#2f63a6;--lf:#c26a1c;--sf:#6a4c9c;--ks:#17806f;--jc:#b03636;--pres:#3f4656;--ppl:#7d6a3a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14161b;--card:#1d2027;--ink:#ebe8e0;--mute:#a7acb7;--line:#343945;--soft:#252932;--accent:#e2705f;--ok:#5cc28c;--bad:#ef7b6c;--node-ink:#111;
+--xz:#78a7e6;--lf:#eda25c;--sf:#ac93dc;--ks:#56c2ae;--jc:#e77373;--pres:#a3acbd;--ppl:#cdb880;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14161b;--card:#1d2027;--ink:#ebe8e0;--mute:#a7acb7;--line:#343945;--soft:#252932;--accent:#e2705f;--ok:#5cc28c;--bad:#ef7b6c;--node-ink:#111;
+--xz:#78a7e6;--lf:#eda25c;--sf:#ac93dc;--ks:#56c2ae;--jc:#e77373;--pres:#a3acbd;--ppl:#cdb880;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+.nb{display:inline-block}
+h1{font-size:clamp(32px,5.2vw,50px)}h2{font-size:clamp(26px,3.6vw,34px)}h3{font-size:20px}
+p{margin:.3em 0 .8em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+.top nav{display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,10px);scrollbar-width:none}
+.top a{flex:none;color:inherit;text-decoration:none;padding:10px 13px;border-radius:8px;font-size:15px;opacity:.82;white-space:nowrap}
+.top a.on{opacity:1;background:var(--accent);color:#fff}
+.top .brand{font-weight:700;opacity:1;padding-inline-end:16px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--soft)}
+.lede{color:var(--mute);font-size:17px;max-width:62ch}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.path a{display:block;text-decoration:none;color:inherit;height:100%}
+.path .card{height:100%;transition:transform .15s}
+.path a:hover .card{transform:translateY(-2px);border-color:var(--accent)}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--mute);margin-inline-end:6px}
+.meter{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.mapbox{display:grid;gap:18px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
+@media(max-width:760px){.mapbox{grid-template-columns:minmax(0,1fr)}}
+.map{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.map .nd rect{rx:10}.map text{font-family:"Noto Sans TC",sans-serif}
+.map .lab{font-size:22px;font-weight:700;fill:var(--node-ink)}
+.map .num circle{fill:var(--card);stroke-width:2.5}.map .num text{font-size:16px;font-weight:700;fill:var(--ink)}
+.map path.ar{fill:none;stroke-width:3.2;stroke-linecap:round}
+.map .dim{opacity:.35}
+@media (prefers-reduced-motion:no-preference){.map path.ar{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}.map .num{animation:fade .4s .5s both}}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{from{opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding:6px 0 6px 40px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--c,var(--accent));display:grid;place-items:center;font-weight:700;font-size:14px}
+.btn{min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.keys{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:14px 0 22px}
+.keys .card h3{font-size:18px}
+.quote{border-inline-start:4px solid var(--accent);padding:4px 0 4px 14px;color:var(--mute);margin:12px 0}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:start;vertical-align:top}
+th{background:var(--soft);font-weight:700}
+.sorter .item{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sorter .item p{margin:0;font-weight:500}
+.opt{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.why{font-size:15px;color:var(--mute);margin:0}.why b.ok{color:var(--ok)}.why b.no{color:var(--bad)}
+.score{font-weight:700}
+.pie{width:min(100%,340px);height:auto;display:block;margin:0 auto}
+.pie text{font:700 17px "Noto Sans TC",sans-serif;fill:#fff}
+.two{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--c);background:var(--card);font-weight:700}
+.tabs button.on{background:var(--c);color:var(--node-ink)}
+.org h3{color:var(--c)}.org dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;margin:10px 0}.org dt{color:var(--mute)}.org dd{margin:0}
+.org ul{margin:6px 0;padding-inline-start:1.2em}
+.warn{background:color-mix(in srgb,var(--accent) 10%,var(--card));border-radius:10px;padding:10px 14px;font-size:15px;margin-top:10px}
+.flow{list-style:none;margin:14px 0;padding:0}
+.flow li{position:relative;padding:4px 0 16px 34px;border-inline-start:3px solid var(--line);margin-inline-start:10px}
+.flow li::before{content:"";position:absolute;left:-10px;top:6px;width:17px;height:17px;border-radius:50%;background:var(--c)}
+.flow li small{display:block;color:var(--c);font-weight:700;font-size:13px}
+.flow li.last{border-color:transparent}
+.q{font-size:18px;font-weight:500;margin:10px 0 14px}
+.qopts{display:grid;gap:10px}
+.qopts .opt{text-align:start;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;font-size:16px}
+.qopts .opt b{flex:none}
+.fb{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--soft)}
+.fb.ok{border-inline-start:5px solid var(--ok)}.fb.no{border-inline-start:5px solid var(--bad)}
+.bar{height:6px;background:var(--soft);border-radius:6px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--accent)}
+.stat{font-size:clamp(40px,7vw,64px);font-family:"Noto Serif TC",serif;line-height:1;color:var(--accent)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<meta name="robots" content="noindex,nofollow">
+<style>
+#nav a{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+#nav a.portal-home{background:rgba(255,255,255,.12);margin-inline-end:4px}
+#v-report .card a[href^="#"]{display:inline-flex;align-items:center;min-height:44px}
+.portal-foot{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 32px;padding-bottom:env(safe-area-inset-bottom)}
+.portal-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:#1c2230;color:#fff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top"><nav id="nav">
+<a class="portal-home" href="../" aria-label="回三科入口">⌂ 入口</a>
+
+<a class="brand" href="#home">公民自學站</a>
+<a href="#s31">3-1 人治法治</a><a href="#s32">3-2 權力權利</a><a href="#s33">3-3 分權制衡</a>
+<a href="#s41">4-1 五院組織</a><a href="#s42">4-2 權力互動</a>
+<a href="#compare">易混淆</a><a href="#quiz">題庫</a><a href="https://script.google.com/a/macros/syajh.tp.edu.tw/s/AKfycbzwpp3hhQNPt0zyprHryI3XscdKYVmj2FHQYSkLsH7lwgivF4Iv8NFOHXjVEdbKT3dn/exec" target="_blank" rel="noopener" style="background:#e0600f;color:#fff;opacity:1">精熟練習 ↗</a><a href="#report">我的報告</a>
+</nav></header>
+
+<main>
+<!-- 首頁 -->
+<section class="view" id="v-home">
+ <div class="band hero"><div class="wrap">
+  <h1><span class="nb">誰管誰？</span><span class="nb">政府權力自學站</span></h1>
+  <p class="lede">八年級上學期公民 第二次段考範圍：第3課 政府與權力分立、第4課 我國的中央政府。先點下面的按鈕，看看權力從誰指向誰。</p>
+  <div class="mapbox" id="homeMap"></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <h2>學習路線</h2>
+  <p class="muted">建議照順序走：每一節先讀重點、做互動操作，再到題庫練習。紀錄只存在這台裝置。</p>
+  <div class="grid path" id="pathCards"></div>
+ </div></div>
+</section>
+
+<!-- 3-1 -->
+<section class="view" id="v-s31"><div class="band"><div class="wrap">
+ <span class="tag">第3課</span><h2>3-1 人治與法治的差異</h2>
+ <p class="lede">關鍵不是「有沒有法律」，而是<b>法律由誰定、限制誰、保障誰</b>。人治國家也有法律，但法律是統治者控制人民的工具。</p>
+ <table class="stack"><thead><tr><th>比較</th><th>人治</th><th>法治</th></tr></thead><tbody>
+  <tr><td>法律由誰制定</td><td>統治者</td><td>人民選出的代表，依程序制定</td></tr>
+  <tr><td>最高象徵</td><td>統治者</td><td>法律</td></tr>
+  <tr><td>法律的目的</td><td>保障統治者的權力</td><td>限制政府權力、保障人民權利</td></tr>
+  <tr><td>標準</td><td>隨統治者意志改變，容易朝令夕改</td><td>明確穩定，修改須經一定程序</td></tr>
+  <tr><td>誰要守法</td><td>只有人民</td><td>人民與政府都要守法（依法行事、依法行政）</td></tr>
+  <tr><td>優點／缺點</td><td>決策快；但容易侵害人權</td><td>人權有保障；但討論協調較費時</td></tr>
+ </tbody></table>
+ <h3 style="margin-top:28px">互動：這是人治還是法治？</h3>
+ <div class="card sorter" id="sort31"></div>
+ <div class="row" style="margin-top:18px"><button class="btn red" data-practice="s31">做 3-1 練習題</button><a class="btn ghost" href="#s32" style="text-decoration:none;display:inline-grid;place-items:center">下一節 →</a></div>
+</div></div></section>
+
+<!-- 3-2 -->
+<section class="view" id="v-s32"><div class="band"><div class="wrap">
+ <span class="tag">第3課</span><h2>3-2 權力與權利的差別與關聯</h2>
+ <div class="keys">
+  <div class="card"><h3>權力 power</h3><p>支配、強制的力量。由<b>政府</b>依法行使，例如警察依法開罰、政府依法徵稅。權力必須有法律依據，不能憑喜好使用。</p></div>
+  <div class="card"><h3>權利 right</h3><p>法律保障<b>人民</b>享有的利益，例如言論自由、居住自由、選舉權。民主國家用權利保護人民，免於權力濫用的傷害。</p></div>
+  <div class="card"><h3>兩者的關聯</h3><p>人民用選舉的<b>權利</b>，把治理國家的<b>權力</b>交給政府；政府用權力保障人民權利。若政府濫用權力，人民可以透過罷免等方式收回。</p></div>
+ </div>
+ <div class="card"><b>補充：消極權利與積極權利</b><p style="margin:.4em 0 0">消極權利：國家<b>不得任意侵害</b>（如住宅不受任意搜索）。積極權利：人民可以<b>向國家請求</b>提供利益（如申請社會福利、提起訴訟）。</p></div>
+ <h3 style="margin-top:28px">互動一：權力還是權利？</h3>
+ <div class="card sorter" id="sort32"></div>
+ <h3 style="margin-top:28px">互動二：消極權利還是積極權利？</h3>
+ <div class="card sorter" id="sort32b"></div>
+ <div class="row" style="margin-top:18px"><button class="btn red" data-practice="s32">做 3-2 練習題</button><a class="btn ghost" href="#s33" style="text-decoration:none;display:inline-grid;place-items:center">下一節 →</a></div>
+</div></div></section>
+
+<!-- 3-3 -->
+<section class="view" id="v-s33"><div class="band"><div class="wrap">
+ <span class="tag">第3課</span><h2>3-3 民主國家的分權制衡</h2>
+ <p class="lede">民主國家用《憲法》建立「有限政府」：權力受人民監督與約束。分權制衡＝<b>權力分立</b>（分給不同機關）＋<b>相互制衡</b>（彼此監督牽制）。</p>
+ <div class="two">
+  <div><svg class="pie" id="pie" viewBox="0 0 320 320" role="img" aria-label="權力圈圈"></svg><div class="dots" id="pieDots"></div>
+   <div class="row" style="justify-content:center"><button class="btn ghost" id="pPrev">← 上一步</button><button class="btn" id="pNext">下一步 →</button></div></div>
+  <div class="card" id="pieText"></div>
+ </div>
+ <h3 style="margin-top:28px">相互制衡長什麼樣子？</h3>
+ <div class="keys">
+  <div class="card"><h3>行政 ↔ 立法</h3><p>行政機關推動政策，要有立法機關制定的法律作依據，或得到法律授權。</p></div>
+  <div class="card"><h3>行政 ↔ 司法</h3><p>行政機關違法或不當，讓人民權益受損，人民可以依法向司法機關（法院）尋求協助。</p></div>
+  <div class="card"><h3>最終目的</h3><p>消極面：避免政府濫權。積極面：保障人民的權利。</p></div>
+ </div>
+ <div class="row"><button class="btn red" data-practice="s33">做 3-3 練習題</button><a class="btn ghost" href="#s41" style="text-decoration:none;display:inline-grid;place-items:center">下一節 →</a></div>
+</div></div></section>
+
+<!-- 4-1 -->
+<section class="view" id="v-s41"><div class="band"><div class="wrap">
+ <span class="tag">第4課</span><h2>4-1 我國的中央政府如何組成</h2>
+ <p class="lede">依五權分立精神，中央政府的組織與職權都寫在《憲法》及《憲法增修條文》。點選機關，看它怎麼產生、做什麼。</p>
+ <div class="tabs" id="orgTabs"></div>
+ <div class="card org" id="orgCard" style="margin-top:12px"></div>
+ <h3 style="margin-top:28px">互動：這個職位怎麼產生？</h3>
+ <div class="card sorter" id="sort41"></div>
+ <div class="row" style="margin-top:18px"><button class="btn red" data-practice="s41">做 4-1 練習題</button><a class="btn ghost" href="#s42" style="text-decoration:none;display:inline-grid;place-items:center">下一節 →</a></div>
+</div></div></section>
+
+<!-- 4-2 -->
+<section class="view" id="v-s42"><div class="band"><div class="wrap">
+ <span class="tag">第4課</span><h2>4-2 我國中央政府各權力間如何互動</h2>
+ <p class="lede">權力分給不同機關之外，機關彼此還會互相約束。先在權力地圖上看「誰對誰」，再用流程模擬一步步走完程序。</p>
+ <div class="mapbox" id="s42Map"></div>
+ <h3 style="margin-top:30px">流程模擬器</h3>
+ <div class="chips" id="flowChips"></div>
+ <div class="card" id="flowBox"></div>
+ <div class="row" style="margin-top:18px"><button class="btn red" data-practice="s42">做 4-2 練習題</button><a class="btn ghost" href="#compare" style="text-decoration:none;display:inline-grid;place-items:center">易混淆對照 →</a></div>
+</div></div></section>
+
+<!-- 易混淆 -->
+<section class="view" id="v-compare"><div class="band"><div class="wrap">
+ <h2>易混淆概念對照</h2>
+ <p class="lede">題庫裡答錯時提示的「迷思」，都對應到下面某一列。考前快速掃一遍。</p>
+ <table class="stack"><thead><tr><th>容易搞混</th><th>怎麼分</th><th>一句話記</th></tr></thead><tbody id="cmpBody"></tbody></table>
+</div></div></section>
+
+<!-- 題庫 -->
+<section class="view" id="v-quiz"><div class="band"><div class="wrap" id="quizBox" style="max-width:820px"></div></div></section>
+
+<!-- 報告 -->
+<section class="view" id="v-report"><div class="band"><div class="wrap" id="reportBox"></div></div></section>
+
+</main>
+<footer class="band"><div class="wrap">依康軒版國中公民二上第3、4課內容整理；題目為依課次卷與段考考點改寫的原創題。作答紀錄只存在本裝置瀏覽器。</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const C=k=>`var(--${k})`;
+const SECS=[
+ {id:'s31',n:'3-1 人治與法治的差異',d:'法律由誰定、限制誰、保障誰'},
+ {id:'s32',n:'3-2 權力與權利',d:'支配的力量 vs 被保障的利益'},
+ {id:'s33',n:'3-3 民主國家的分權制衡',d:'三權分立、五權分立、相互制衡'},
+ {id:'s41',n:'4-1 中央政府如何組成',d:'總統與五院的產生方式與職權'},
+ {id:'s42',n:'4-2 各權力間如何互動',d:'覆議、不信任案、彈劾、預算決算'}];
+
+/* ---------- 迷思 ---------- */
+const MIS={
+ M1:'把「權力」與「權利」搞混：權力是政府支配的力量，權利是人民被保障的利益。',
+ M2:'以為「有法律＝法治」或「人治＝沒有法律」：人治也有法律，但法律是統治者的工具。',
+ M3:'以為法治只要求人民守法：法治是人民和政府都要守法。',
+ M4:'人物張冠李戴：孟德斯鳩＝三權分立；孫中山＝五權分立；艾克頓＝權力使人腐化。',
+ M5:'五權來源顛倒：考試權從行政權獨立（防濫用私人）；監察權從立法權獨立（防國會專制）。',
+ M6:'任命與提名搞混：行政院院長由總統直接任命，不需立法院同意。',
+ M7:'彈劾與罷免搞混：彈劾看違法失職、由憲法法庭審理；罷免看民意、由選舉人投票。',
+ M8:'監察院的彈劾對象擴大：監察院只彈劾公務人員，總統、副總統的彈劾由立法院提出。',
+ M9:'糾正、糾舉對象錯置：糾正針對「行政機關」；糾舉、彈劾針對「公務人員」。',
+ M10:'懲戒法院與憲法法庭搞混：公務人員懲戒→懲戒法院；總統彈劾、釋憲、政黨違憲→憲法法庭。',
+ M11:'預算與決算搞混：預算由立法院審查；決算由監察院審計部審核。',
+ M12:'覆議流程錯誤：行政院須經總統核可，移請「立法院」覆議，不是找大法官或監察院。',
+ M13:'不信任案的後果錯誤：下台的是行政院院長；總統只能在不信任案通過後、經呈請才解散立法院。',
+ M14:'考試院與教育部搞混：國中會考屬行政院教育部；考試院管公務人員考試與銓敘。',
+ M15:'緊急命令的追認錯誤：發布後10日內交「立法院」追認，不同意立即失效。',
+ M16:'大法官與一般法官搞混：大法官由總統提名、立法院同意，組成憲法法庭；一般訴訟由各級法院審判。',
+ M17:'立法院與監察院職權搞混：質詢、審預算、同意權屬立法院；糾舉、糾正、彈劾公務人員屬監察院。',
+ M18:'消極權利與積極權利搞混：消極＝國家不得侵害；積極＝人民可向國家請求。',
+ M19:'誤解分權制衡的目的：目的是避免濫權、保障人民權利，不是提高效率或鞏固統治。'};
+
+/* ---------- 題庫（原創改寫） ---------- */
+const QS=[
+{"id":"q01","sec":"s31","q":"某國領導人在電視上臨時宣布：「明天起禁止私人經營補習班，違者沒收財產。」隔天就開始執行。這最符合哪一種治理方式？","o":["法治，因為已經公布了規定","人治，因為規定隨統治者的意志產生","法治，因為全體人民都必須遵守","人治，因為這個國家沒有任何法律"],"a":1,"e":"規定沒有經過民意代表依程序制定，只憑統治者一句話產生，是人治。人治國家也可能有法律，所以(D)的理由錯。","m":{"0":"M2","2":"M3","3":"M2"}},
+{"id":"q02","sec":"s31","q":"關於法治社會，下列敘述何者正確？","o":["只要人民守法，政府可以視情況例外","法律主要目的在讓統治更有效率","法律內容可依統治者喜好隨時調整","法律由人民選出的代表依一定程序制定"],"a":3,"e":"法治的法律由民意代表依程序制定，目的在限制政府權力、保障人民權利；人民與政府都要守法。","m":{"0":"M3","2":"M2"}},
+{"id":"q03","sec":"s31","q":"下列哪一句俗語最能表達「法律之前人人平等」的法治精神？","o":["只許州官放火，不許百姓點燈","王子犯法與庶民同罪","一人得道，雞犬升天","朕即國家"],"a":1,"e":"不論身分高低都要守法、違法都受處罰，就是法治。其他選項都描述權力凌駕法律的人治現象。","m":{"0":"M3","3":"M2"}},
+{"id":"q04","sec":"s31","q":"關於人治社會，下列哪些敘述正確？(甲)仍可能有法律存在 (乙)法律主要保障統治者的權力 (丙)法律修改有固定程序 (丁)人民權利不一定受保障","o":["甲乙丁","乙丙","甲丙丁","丙丁"],"a":0,"e":"人治也可能有法律，但法律隨統治者意志改變、沒有固定程序（丙錯），目的在保障統治者權力，人民權利不一定受保障。","m":{"1":"M2","2":"M2","3":"M2"}},
+{"id":"q05","sec":"s31","q":"甲國重大政策要經國會審議，常常討論好幾個月；乙國由領袖決定，隔天就執行。下列比較何者最合理？","o":["甲國效率較低，但較能避免政府濫權","乙國效率高，所以較能保障人權","甲國屬於人治社會","乙國的法律限制了領袖的權力"],"a":0,"e":"法治的缺點是討論協調費時，優點是程序明確、能約束政府；人治決策快，但容易侵害人權。","m":{"1":"M19","2":"M2","3":"M2"}},
+{"id":"q06","sec":"s32","q":"下列哪一個例子展現的是「權力」？","o":["小明可以自由選擇想讀的高中","小美在網路上發表對市政的意見","阿華依法申請低收入戶補助","交通警察依法攔下闖紅燈的機車並開罰"],"a":3,"e":"警察依法開罰是政府支配、強制的力量，屬於權力（公權力）。其餘都是人民享有的權利。","m":{"0":"M1","1":"M1","2":"M1"}},
+{"id":"q07","sec":"s32","q":"關於權力與權利，下列敘述何者正確？","o":["權力必須依法行使，不能只憑喜好","權利是政府支配人民的力量","人民的權利由政府恩賜，政府可以隨時收回","國家常採「權利分立」原則避免獨裁"],"a":0,"e":"權力屬政府，必須依法行使（依法行政）。權利是法律保障人民的利益；避免獨裁採的是「權力」分立。","m":{"1":"M1","2":"M1","3":"M1"}},
+{"id":"q08","sec":"s32","q":"「警察不得在沒有法定程序下，任意進入民宅搜索。」這主要保障了人民的哪一種權利？","o":["消極權利：國家不得任意侵害","積極權利：可向國家請求給付","這是政府的公權力，不是人民的權利","立法院的調查權"],"a":0,"e":"要求國家「不要侵害」的是消極權利；積極權利是人民主動向國家請求利益。","m":{"1":"M18","2":"M1","3":"M17"}},
+{"id":"q09","sec":"s32","q":"人民透過選舉，把治理國家的【甲】交給政府；若政府濫用，人民可透過【乙】收回。甲、乙依序為何？","o":["權利；修憲","權力；罷免","權力；覆議","權利；彈劾"],"a":1,"e":"人民行使選舉「權利」，賦予政府「權力」；罷免可收回賦予民選公職人員的權力。覆議是行政院的工具，彈劾看違法失職。","m":{"0":"M1","2":"M12","3":"M7"}},
+{"id":"q10","sec":"s32","q":"依法須居家隔離的人擅自外出，被依法裁罰。關於這件事，下列說明何者最適當？","o":["政府只要說是防疫，就能任意限制自由","這表示人民權利與政府權力毫無關聯","居住遷徙自由是絕對不能限制的","政府依法行使權力，以保障大眾的生命健康"],"a":3,"e":"政府可以限制人民權利，但必須「依法」，目的是保障更多人的權利——政府行使權力以保障人民權利。","m":{"0":"M3","1":"M1","2":"M1"}},
+{"id":"q11","sec":"s33","q":"「權力使人腐化，絕對的權力使人絕對腐化。」這句話最想提醒我們什麼？","o":["權力若不受監督，容易被濫用","民主國家不應該有政府","人民的權利越多越好","統治者應由賢能者終身擔任"],"a":0,"e":"這是英國艾克頓爵士的話：權力集中又沒人監督，就容易濫權，所以需要分權制衡。","m":{"3":"M19"}},
+{"id":"q12","sec":"s33","q":"主張把政府權力分為行政、立法、司法三權，由不同機關獨立行使的是誰？","o":["孫中山","孟德斯鳩","艾克頓","孔子"],"a":1,"e":"法國學者孟德斯鳩提出三權分立；孫中山提出五權分立；艾克頓說「權力使人腐化」。","m":{"0":"M4","2":"M4"}},
+{"id":"q13","sec":"s33","q":"「一人得道，雞犬升天」描述當官的人提拔親友進政府。我國五權分立中，哪一個設計是為了避免這種情形？","o":["將監察權從立法權獨立出來","將考試權從行政權獨立出來","將監察權從行政權獨立出來","將考試權從司法權獨立出來"],"a":1,"e":"行政權若兼管用人，容易「濫用私人」，所以把考試權從行政權獨立，用公開考試選才。(A)是為了避免國會專制。","m":{"0":"M5","2":"M5","3":"M5"}},
+{"id":"q14","sec":"s33","q":"某國國會既能制定法律，又能調查、彈劾官員，被批評權力過大。我國的五權分立如何避免這個問題？","o":["將考試權從行政權獨立出來","將司法權從行政權獨立出來","將監察權從立法權獨立出來","將立法權交給總統行使"],"a":2,"e":"立法機關兼有監察權容易形成「國會專制」，因此我國將監察權從立法權獨立，交給監察院。","m":{"0":"M5"}},
+{"id":"q15","sec":"s33","q":"下列何者最能展現「相互制衡」？","o":["行政院下設教育部","考試院設有考選部","立法委員任期四年","行政院推動政策，須有立法院通過的法律作依據"],"a":3,"e":"行政權做事要受立法權通過的法律約束，是兩權互相牽制的例子。其他選項只是組織或任期的描述。","m":{}},
+{"id":"q16","sec":"s33","q":"民主國家採行分權制衡，最主要的目的是什麼？","o":["提高政府施政效率","鞏固執政者的統治地位","避免政府濫權、保障人民權利","讓總統能集中指揮各機關"],"a":2,"e":"分權制衡消極上避免政府濫權，積極上保障人民權利。分權反而常讓效率變低。","m":{"0":"M19","1":"M19","3":"M19"}},
+{"id":"q17","sec":"s33","q":"阿哲認為某行政機關的處分違法，讓自己的權益受損。依「相互制衡」的設計，他最適合向哪裡尋求協助？","o":["考試院考選部","法院（司法機關）","立法院院長","總統府"],"a":1,"e":"行政機關違法或不當而損害人民權益時，人民可以依法向司法機關尋求協助，這是行政與司法的制衡。","m":{}},
+{"id":"q18","sec":"s41","q":"下列官員與其產生方式的配對，何者正確？","o":["立法院院長：由立法委員互選產生","行政院院長：總統提名，經立法院同意","大法官：通過國家考試後任用","各部會首長：由人民選舉產生"],"a":0,"e":"立法院院長、副院長由立委互選。行政院院長由總統直接任命；大法官由總統提名、立法院同意；部會首長由行政院院長提請總統任命。","m":{"1":"M6","2":"M16"}},
+{"id":"q19","sec":"s41","q":"下列哪些人選須由總統提名，經立法院同意後任命？(甲)行政院副院長 (乙)考試委員 (丙)審計長 (丁)大法官","o":["甲乙","乙丙丁","甲丙丁","甲乙丙丁"],"a":1,"e":"司法、考試、監察三院的院長、副院長與大法官、考試委員、監察委員、審計長，都要經立法院同意。行政院副院長由院長提請總統任命。","m":{"0":"M6","2":"M6","3":"M6"}},
+{"id":"q20","sec":"s41","q":"關於總統與立法委員的任期，下列何者正確？","o":["總統任期四年，可以無限次連任","立法委員任期六年","總統任期四年，連選得連任一次；立委任期四年，連選得連任","立法委員只能連任一次"],"a":2,"e":"總統任期4年，連選得連任一次；立委是民意代表，任期4年，連選得連任，沒有次數限制。","m":{}},
+{"id":"q21","sec":"s41","q":"下列哪一項事務由考試院負責？","o":["辦理國中教育會考","糾正部會的不當施政","審理公務人員懲戒案","公務人員的退休與撫卹"],"a":3,"e":"考試院的銓敘部掌理公務人員銓敘、撫卹、退休；考選部辦國家考試。會考屬行政院教育部；懲戒屬懲戒法院；糾正屬監察院。","m":{"0":"M14","1":"M9","2":"M10"}},
+{"id":"q22","sec":"s41","q":"下列哪一項是司法院大法官組成的憲法法庭的職權？","o":["審理政黨違憲的解散案件","審理一般民事訴訟","懲戒違法失職的公務人員","審核政府的決算"],"a":0,"e":"憲法法庭負責解釋憲法、統一解釋法律及命令、審理正副總統彈劾案與政黨違憲解散案。一般訴訟由各級法院、懲戒由懲戒法院、決算由審計部。","m":{"1":"M16","2":"M10","3":"M11"}},
+{"id":"q23","sec":"s41","q":"小葵的工作是審核政府每年預算的實際執行結果，避免公帑被濫用。她最可能在哪個機關任職？","o":["行政院主計總處","立法院","監察院審計部","司法院懲戒法院"],"a":2,"e":"審核「決算」（已經花掉的錢）是監察院審計部的職權；審查「預算」才是立法院。","m":{"1":"M11","3":"M10"}},
+{"id":"q24","sec":"s41","q":"下列何者「不是」立法院的職權？","o":["質詢行政院官員","審查中央政府總預算","對違法的公務人員提出糾舉","提出領土變更案"],"a":2,"e":"糾舉是監察院對公務人員的職權。質詢、審預算、提出領土變更案都屬立法院。","m":{"0":"M17","1":"M11","3":"M17"}},
+{"id":"q25","sec":"s41","q":"關於總統的職權，下列何者正確？","o":["可直接任命行政院院長","可隨時主動解散立法院","可到立法院質詢部會首長","負責審查中央政府總預算"],"a":0,"e":"總統直接任命行政院院長。總統只能被動解散立法院；質詢與審預算是立法院的職權。","m":{"1":"M13","2":"M17","3":"M17"}},
+{"id":"q26","sec":"s41","q":"總統為因應重大緊急危難發布緊急命令後，須在幾日內交由哪個機關追認？","o":["7日內，行政院","10日內，立法院","10日內，司法院","15日內，監察院"],"a":1,"e":"緊急命令須經行政院會議決議後發布，並於10日內提交立法院追認；立法院不同意，緊急命令立即失效。","m":{"0":"M15","2":"M15","3":"M15"}},
+{"id":"q27","sec":"s42","q":"行政院認為立法院通過的某法律案「窒礙難行」，下一步應該怎麼做？","o":["直接宣布不執行該法律","呈請監察院彈劾投贊成票的立委","移請大法官重新審議","經總統核可，移請立法院覆議"],"a":3,"e":"覆議：行政院經總統核可，於決議送達10日內移請立法院覆議。對象限於法律案、預算案、條約案。","m":{"0":"M12","1":"M8","2":"M12"}},
+{"id":"q28","sec":"s42","q":"立法院就覆議案表決時，若全體立法委員二分之一以上決議維持原案，結果是什麼？","o":["行政院可以再提一次覆議","原案改交公民投票決定","總統應解散立法院","行政院院長應即接受該決議"],"a":3,"e":"全體立委1/2以上維持原決議，行政院院長應即接受；若沒維持或逾期未決議，原決議失效。","m":{"0":"M12","2":"M13"}},
+{"id":"q29","sec":"s42","q":"立法院通過對行政院院長的不信任案後，依規定會怎麼發展？","o":["總統應下台負責","立法院自動解散","行政院院長應於10日內辭職，並得同時呈請總統解散立法院","總統可直接撤換立法院院長"],"a":2,"e":"不信任案通過，下台的是行政院院長；院長可同時呈請總統解散立法院，讓人民重新選出立委。","m":{"0":"M13","1":"M13"}},
+{"id":"q30","sec":"s42","q":"關於不信任案，下列敘述何者正確？","o":["須經全體立委三分之一以上連署才能提出","未通過的話，半年內不得再對同一院長提出","由監察院提出","通過後，由總統主動決定是否解散立法院"],"a":0,"e":"不信任案須全體立委1/3以上連署，1/2以上贊成才通過；未通過時，一年內不得對同一院長再提。","m":{"1":"M13","2":"M17","3":"M13"}},
+{"id":"q31","sec":"s42","q":"若我國總統涉嫌重大違法而被彈劾，彈劾案的「提出」與「審理」依序由哪兩個機關負責？","o":["監察院；懲戒法院","立法院；選舉人投票","立法院；司法院憲法法庭","監察院；司法院憲法法庭"],"a":2,"e":"總統、副總統彈劾由立法院提出（1/2提議、2/3決議），聲請憲法法庭審理。罷免案才交選舉人投票。","m":{"0":"M8","1":"M7","3":"M8"}},
+{"id":"q32","sec":"s42","q":"總統、副總統的罷免案由立法院提出後，最後由誰決定是否通過？","o":["司法院憲法法庭","監察院","選舉人投票","行政院會議"],"a":2,"e":"罷免看的是民意，由選舉人投票決定；彈劾看的是違法失職，由憲法法庭審理。","m":{"0":"M7","1":"M8"}},
+{"id":"q33","sec":"s42","q":"某法官被查出收受賄賂。監察院提案通過後，案件會移送到哪裡審理？","o":["司法院憲法法庭","立法院","考試院銓敘部","司法院懲戒法院"],"a":3,"e":"監察院對違法失職的公務人員提出彈劾，移送懲戒法院審理。法官也是公務人員。","m":{"0":"M10","1":"M17","2":"M14"}},
+{"id":"q34","sec":"s42","q":"監察院調查發現某部會的業務管理長期不當，要求它改善。這是行使哪一項職權？對象是誰？","o":["糾舉；該部會","彈劾；部長個人","糾正；該部會（行政機關）","糾正；部長個人"],"a":2,"e":"糾正針對「行政機關」的不當施政；糾舉、彈劾針對「公務人員」個人。","m":{"0":"M9","1":"M9","3":"M9"}},
+{"id":"q35","sec":"s42","q":"中央政府的錢從規畫到檢查，正確順序為何？(甲)行政院編列預算 (乙)監察院審計部審核決算 (丙)立法院審查預算 (丁)行政院執行預算並提出決算","o":["甲→丙→丁→乙","丙→甲→丁→乙","甲→乙→丁→丙","甲→丙→乙→丁"],"a":0,"e":"行政院編預算→立法院審查→行政院執行並提出決算→審計部審核決算，再把審核報告送立法院。","m":{"1":"M11","2":"M11","3":"M11"}},
+{"id":"q36","sec":"s42","q":"立委在院會詢問衛生福利部長：「疫苗採購的進度如何？」這位立委正在行使哪一項職權？","o":["制定法律","審查預算","質詢","行使同意權"],"a":2,"e":"立委向行政院院長及部會首長詢問施政，是質詢權；也是行政院對立法院負責的方式。","m":{}},
+{"id":"q37","sec":"s42","q":"下列何者最能展現「權力分立且相互制衡」？","o":["行政院是我國最高行政機關","立法委員由人民選舉產生","司法院設有各級法院","立法院對總統提名的大法官行使同意權"],"a":3,"e":"總統提名、立法院同意，兩個機關互相牽制，是制衡；其他選項只描述單一機關。","m":{}},
+{"id":"q38","sec":"s42","q":"總統、副總統的彈劾案為什麼不由監察院提出，而由立法院提出？","o":["因為監察委員人數太少","因為監察委員由總統提名，由具民意基礎的立法院提出較能避免放水","因為監察院只負責審計","因為立法院院長由總統任命"],"a":1,"e":"監察委員是總統提名的，由他們彈劾總統可能有利益衝突，所以改由人民選出的立委提出。","m":{"2":"M17","3":"M6"}},
+{"id":"q39","sec":"s42","q":"監察院可以對下列哪一位提出彈劾？","o":["總統","立法委員","涉嫌收賄的法官","縣議員"],"a":2,"e":"監察院彈劾的對象是公務人員。總統、副總統由立法院提出彈劾；立委、議員等民意代表不在監察院彈劾範圍。","m":{"0":"M8","1":"M8","3":"M8"}},
+{"id":"q40","sec":"s42","q":"阿漢看立法院議事直播，下列哪一項「不可能」出現在立法院的議程中？","o":["提出總統副總統罷免案","修改《刑法》酒駕刑度","提出違法官員的糾舉案","質詢經濟部長"],"a":2,"e":"糾舉是監察院的職權。罷免案提出、修法、質詢都屬立法院。","m":{"0":"M17","3":"M17"}}
+];
+
+/* ---------- 儲存 ---------- */
+const KEY='civ8a-exam2-v1';
+let S={att:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)||S}catch(e){}
+if(!S.att)S.att={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const record=(q,ch)=>{const r=S.att[q.id]||{n:0,c:0,last:false,mis:{}};r.n++;const ok=ch===q.a;if(ok)r.c++;r.last=ok;const m=q.m[ch];if(!ok&&m)r.mis[m]=(r.mis[m]||0)+1;S.att[q.id]=r;save();return ok};
+const secStat=sid=>{const qs=QS.filter(q=>q.sec===sid);const done=qs.filter(q=>S.att[q.id]);const ok=done.filter(q=>S.att[q.id].last);return{t:qs.length,d:done.length,o:ok.length}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 權力地圖 ---------- */
+const WIDE={vb:'0 0 620 330',hw:52,fs:22,ppl:80,pres:310,row:[66,188,310,432,554]},NARROW={vb:'0 0 400 300',hw:37,fs:20,ppl:62,pres:200,row:[42,121,200,279,358]};
+const N={ppl:{n:'人民',y:50},pres:{n:'總統',y:50},xz:{n:'行政院',y:200},lf:{n:'立法院',y:200},sf:{n:'司法院',y:200},ks:{n:'考試院',y:200},jc:{n:'監察院',y:200}};
+let HW=52;const HH=24,ROW=200;
+const setLayout=Lo=>{HW=Lo.hw;N.ppl.x=Lo.ppl;N.pres.x=Lo.pres;['xz','lf','sf','ks','jc'].forEach((k,i)=>N[k].x=Lo.row[i])};
+const REL=[
+ {n:'選舉',d:'人民用選票，把治理國家的權力交給政府。',a:[['ppl','pres','人民直接選出總統、副總統（任期4年，連選得連任一次）'],['ppl','lf','人民選出立法委員（任期4年，連選得連任）']]},
+ {n:'任命與提名',d:'總統的人事權有兩種：直接任命，或提名後要經立法院同意。',a:[['pres','xz','直接任命行政院院長（不需立法院同意）'],['pres','sf','提名司法院院長、副院長、大法官'],['pres','ks','提名考試院院長、副院長、考試委員'],['pres','jc','提名監察院院長、副院長、監察委員、審計長']]},
+ {n:'同意權',d:'總統提名的人選，要超過全體立委1/2同意才能任命。',a:[['lf','sf','同意司法院院長、副院長與大法官'],['lf','ks','同意考試院院長、副院長與考試委員'],['lf','jc','同意監察院院長、副院長、監察委員與審計長']]},
+ {n:'質詢與施政報告',d:'行政院對立法院負責：要報告，也要回答問題。',a:[['xz','lf','向立法院提出施政方針及施政報告'],['lf','xz','立委質詢行政院院長及各部會首長']]},
+ {n:'預算與決算',d:'人民的納稅錢，由三個機關輪流把關。',a:[['xz','lf','行政院編列並提出中央政府總預算案'],['lf','xz','立法院審查通過，行政院依預算執行'],['xz','jc','年度結束，行政院提出決算'],['jc','lf','審計部審核決算，審核報告送立法院']]},
+ {n:'覆議',d:'行政院不同意立法院通過的法律案、預算案、條約案時，用來制衡立法院。',a:[['xz','pres','認為窒礙難行，呈請總統核可'],['xz','lf','10日內移請立法院覆議；立法院15日內表決，1/2以上維持原案則行政院須接受']]},
+ {n:'不信任案與解散',d:'立法院可以要行政院長下台；行政院長也可以請總統解散立法院，交給人民重新選。',a:[['lf','xz','1/3立委連署提出，1/2以上贊成即通過'],['xz','pres','行政院院長10日內辭職，並得呈請總統解散立法院'],['pres','lf','總統諮詢立法院院長後，宣告解散立法院（被動解散）']]},
+ {n:'彈劾與罷免總統',d:'讓總統、副總統下台的兩條路：彈劾看違法失職，罷免看民意。',a:[['lf','pres','立法院對總統、副總統提出彈劾案或罷免案'],['lf','sf','彈劾案：聲請憲法法庭審理'],['lf','ppl','罷免案：交由選舉人投票決定']]},
+ {n:'監察權',d:'監察院盯的是「公務人員」與「行政機關」。糾舉則送交被糾舉人的主管長官。',a:[['jc','xz','糾正：針對行政機關的不當施政，促其改善'],['jc','sf','彈劾：公務人員違法失職，移送懲戒法院']]},
+ {n:'緊急命令',d:'總統處理緊急危難的權力，同樣受到立法院牽制。',a:[['xz','pres','先經行政院會議決議'],['pres','lf','發布後10日內交立法院追認；不同意即失效']]},
+ {n:'考試權',d:'政府用人要靠公平考試，不能只找自己人。',a:[['ks','xz','考選部辦公務人員考試；銓敘部管銓敘、撫卹、退休']]}];
+const edge=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,ux=dx/Math.hypot(dx,dy),uy=dy/Math.hypot(dx,dy);const t=Math.min(HW/Math.abs(ux||1e-9),HH/Math.abs(uy||1e-9));return[a.x+ux*t,a.y+uy*t]};
+function arrow(f,t){
+ const a=N[f],b=N[t];let S0,E0,K;
+ if(a.y===ROW&&b.y===ROW){const dx=Math.abs(b.x-a.x),up=a.x<b.x,y=up?ROW-HH:ROW+HH,off=22+.2*dx;S0=[a.x+(up?14:-14),y];E0=[b.x+(up?-14:14),y];K=[(a.x+b.x)/2,up?y-off:y+off]}
+ else{S0=edge(a,b);E0=edge(b,a);const dx=E0[0]-S0[0],dy=E0[1]-S0[1],L=Math.hypot(dx,dy);K=[(S0[0]+E0[0])/2-dy/L*16,(S0[1]+E0[1])/2+dx/L*16]}
+ const M=[.25*S0[0]+.5*K[0]+.25*E0[0],.25*S0[1]+.5*K[1]+.25*E0[1]];
+ return{d:`M${S0[0].toFixed(1)} ${S0[1].toFixed(1)} Q${K[0].toFixed(1)} ${K[1].toFixed(1)} ${E0[0].toFixed(1)} ${E0[1].toFixed(1)}`,m:M};
+}
+function mapHTML(uid){
+ return `<div><svg class="map" viewBox="0 0 620 330" role="img" aria-label="中央政府權力關係圖" id="${uid}"></svg></div>
+ <div class="card"><div class="chips" id="${uid}c">${REL.map((r,i)=>`<button class="chip${i?'':' on'}" data-r="${i}">${r.n}</button>`).join('')}</div><div id="${uid}p"></div></div>`;
+}
+const mapState={};
+function drawMap(uid,ri){
+ mapState[uid]=ri;
+ const svg0=document.getElementById(uid),Lo=svg0.getBoundingClientRect().width<520?NARROW:WIDE;setLayout(Lo);svg0.setAttribute('viewBox',Lo.vb);
+ const svg=svg0,r=REL[ri],used=new Set(r.a.flatMap(x=>[x[0],x[1]]));
+ const marks=Object.keys(N).map(k=>`<marker id="${uid}-m-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:${C(k)}"/></marker>`).join('');
+ const ar=r.a.map(x=>({...arrow(x[0],x[1]),f:x[0]}));
+ const pts=[];ar.forEach(o=>{let p=o.m.slice();let g=0;while(pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<30)&&g<6){p[1]+=26;g++}pts.push(p);o.p=p});
+ svg.innerHTML=`<defs>${marks}</defs>`+
+  ar.map(o=>`<path class="ar" pathLength="1" d="${o.d}" style="stroke:${C(o.f)}" marker-end="url(#${uid}-m-${o.f})"/>`).join('')+
+  Object.entries(N).map(([k,v])=>`<g class="nd${used.has(k)?'':' dim'}"><rect x="${v.x-HW}" y="${v.y-HH}" width="${HW*2}" height="${HH*2}" rx="10" style="fill:${C(k)}"/><text class="lab" x="${v.x}" y="${v.y+7}" text-anchor="middle" style="font-size:${Lo.fs}px">${v.n}</text></g>`).join('')+
+  ar.map((o,i)=>`<g class="num"><circle cx="${o.p[0].toFixed(1)}" cy="${o.p[1].toFixed(1)}" r="14" style="stroke:${C(o.f)}"/><text x="${o.p[0].toFixed(1)}" y="${(o.p[1]+5.5).toFixed(1)}" text-anchor="middle">${i+1}</text></g>`).join('');
+ document.getElementById(uid+'p').innerHTML=`<h3>${r.n}</h3><p class="muted">${r.d}</p><ol class="steps">${r.a.map(x=>`<li style="--c:${C(x[0])}"><b>${N[x[0]].n} → ${N[x[1]].n}</b><br>${x[2]}</li>`).join('')}</ol>`;
+}
+function mountMap(box,uid){
+ box.innerHTML=mapHTML(uid);drawMap(uid,0);
+ document.getElementById(uid+'c').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;document.querySelectorAll(`#${uid}c .chip`).forEach(c=>c.classList.toggle('on',c===b));drawMap(uid,+b.dataset.r)});
+}
+mountMap($('#homeMap'),'mA');mountMap($('#s42Map'),'mB');
+const mapRO=new ResizeObserver(es=>es.forEach(en=>{const id=en.target.id;const nar=en.contentRect.width<520;if(en.target.dataset.nar!==String(nar)&&en.contentRect.width>0){en.target.dataset.nar=String(nar);drawMap(id,mapState[id]||0)}}));
+['mA','mB'].forEach(id=>mapRO.observe(document.getElementById(id)));
+
+/* ---------- 分類互動 ---------- */
+function sorter(el,items,labels){
+ let st={};
+ const render=()=>{
+  const done=Object.keys(st).length,ok=Object.values(st).filter(v=>v.ok).length;
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="score">${done}/${items.length} 題　答對 ${ok}</span><button class="btn ghost" data-reset>重來（重新洗牌）</button></div>`+
+  items.map((it,i)=>{const s=st[i];return `<div class="item"><p>${it.t}</p><div class="row">${labels.map((l,j)=>{let c='';if(s){if(j===it.a)c=' right';else if(j===s.ch)c=' wrong'}return `<button class="opt${c}" data-i="${i}" data-j="${j}"${s?' aria-disabled="true"':''}>${l}</button>`}).join('')}</div>${s?`<p class="why"><b class="${s.ok?'ok':'no'}">${s.ok?'答對！':'再想想：答案是「'+labels[it.a]+'」'}</b>　${it.w}</p>`:''}</div>`}).join('');
+ };
+ el.addEventListener('click',e=>{
+  if(e.target.closest('[data-reset]')){st={};items=shuffle(items);render();return}
+  const b=e.target.closest('[data-j]');if(!b)return;const i=+b.dataset.i;if(st[i])return;
+  st[i]={ch:+b.dataset.j,ok:+b.dataset.j===items[i].a};render();
+ });
+ items=shuffle(items);render();
+}
+sorter($('#sort31'),[
+ {t:'法律由人民選出的代表，依一定程序制定。',a:1,w:'民意代表依程序立法，是法治。'},
+ {t:'統治者說一句話，隔天就變成新規定。',a:0,w:'規定隨統治者意志產生，是人治。'},
+ {t:'總統、官員違法，一樣要接受法院審判。',a:1,w:'政府也要守法，是法治。'},
+ {t:'法律主要用來保障統治者的權力。',a:0,w:'法律成為統治工具，是人治。'},
+ {t:'雖然有法律，但執行標準因人而異、經常變動。',a:0,w:'有法律不等於法治；標準不一、朝令夕改是人治特徵。'},
+ {t:'政府要限制人民自由前，必須先有法律依據。',a:1,w:'依法行政，是法治。'},
+ {t:'批評政府的記者可以被隨意逮捕。',a:0,w:'人民權利不受保障，是人治。'},
+ {t:'重大決策要經過討論協調，速度較慢，但規則穩定。',a:1,w:'這是法治的優缺點。'}],['人治','法治']);
+sorter($('#sort32'),[
+ {t:'警察依法開罰沒戴安全帽的騎士。',a:0,w:'政府依法強制的力量＝權力（公權力）。'},
+ {t:'人民可以自由選擇居住的地方。',a:1,w:'居住遷徙自由是人民的權利。'},
+ {t:'立法院審查政府的預算。',a:0,w:'政府機關依法行使的職權＝權力。'},
+ {t:'年滿20歲的公民投票選總統。',a:1,w:'選舉權是人民的權利。'},
+ {t:'學校依校規要求學生配合作業抽查。',a:0,w:'依規章要求他人配合的支配力量＝權力。'},
+ {t:'人民向政府申請社會福利補助。',a:1,w:'向國家請求利益，是人民的（積極）權利。'},
+ {t:'政府依法向人民徵稅。',a:0,w:'依法強制收稅＝權力。'},
+ {t:'人民的通訊內容不受任意監聽。',a:1,w:'秘密通訊自由是人民的（消極）權利。'}],['權力','權利']);
+sorter($('#sort32b'),[
+ {t:'住宅不受警察任意搜索。',a:0,w:'要求國家「不要侵害」＝消極權利。'},
+ {t:'向政府申請低收入戶補助。',a:1,w:'向國家請求給付＝積極權利。'},
+ {t:'發表言論不受政府任意審查。',a:0,w:'國家不得干涉＝消極權利。'},
+ {t:'權益受損時向法院提起訴訟。',a:1,w:'請求國家（法院）提供救濟＝積極權利。'},
+ {t:'財產不被政府任意沒收。',a:0,w:'國家不得侵害＝消極權利。'}],['消極權利','積極權利']);
+sorter($('#sort41'),[
+ {t:'總統、副總統',a:0,w:'由人民直接選舉產生，任期4年，連選得連任一次。'},
+ {t:'立法委員',a:0,w:'由人民選舉產生，任期4年，連選得連任。'},
+ {t:'行政院院長',a:1,w:'總統直接任命，不需立法院同意。'},
+ {t:'行政院各部會首長',a:2,w:'由行政院院長提請總統任命。'},
+ {t:'立法院院長',a:3,w:'由立法委員互選產生。'},
+ {t:'大法官',a:4,w:'總統提名，經立法院同意後任命（共15位，任期8年）。'},
+ {t:'考試委員',a:4,w:'總統提名，經立法院同意後任命。'},
+ {t:'審計長',a:4,w:'總統提名，經立法院同意後任命。'},
+ {t:'監察院院長',a:4,w:'總統提名，經立法院同意後任命。'}],['人民直選','總統直接任命','院長提請總統任命','立委互選','總統提名＋立法院同意']);
+
+/* ---------- 權力圈圈 ---------- */
+const PIE=[
+ {s:[['統治者','pres',360]],h:'一人掌握所有權力',p:'<p class="quote">「權力使人腐化，絕對的權力使人絕對腐化。」——英國艾克頓爵士</p><p>權力集中在一人手上、沒有人監督，統治者想做什麼就做什麼，人民的權利最危險。</p>'},
+ {s:[['行政','xz',180],['立法','lf',180]],h:'先分成兩塊',p:'<p>把權力分給兩個不同的機關：一邊<b>做事</b>（執行政策），一邊<b>定規則並監督</b>，互相牽制。</p><p class="muted">可是兩邊吵架時，誰來公正裁決？</p>'},
+ {s:[['行政','xz',120],['立法','lf',120],['司法','sf',120]],h:'三權分立（孟德斯鳩）',p:'<p>法國學者<b>孟德斯鳩</b>提出三權分立：</p><ul><li>行政權（內閣）：執行政策——<b>施政</b></li><li>立法權（國會）：制定法律、監督——<b>立法</b></li><li>司法權（法院）：依法獨立審判、解決紛爭——<b>審判</b></li></ul>'},
+ {s:[['行政','xz',72],['考試','ks',72],['立法','lf',72],['監察','jc',72],['司法','sf',72]],h:'五權分立（孫中山）',p:'<p>我國採<b>孫中山</b>的五權分立，在三權之外：</p><ul><li><b>考試權</b>從<b>行政權</b>獨立出來 → 避免<b>濫用私人</b></li><li><b>監察權</b>從<b>立法權</b>獨立出來 → 避免<b>國會專制</b></li></ul><p class="muted">不論三權或五權，最終目的都是分權制衡、保障人民權利。</p>'}];
+let pst=0;
+function drawPie(){
+ const cx=160,cy=160,R=150,sl=PIE[pst].s;let a0=-90,out='';
+ if(sl.length===1){out=`<circle cx="${cx}" cy="${cy}" r="${R}" style="fill:${C(sl[0][1])}"/><text x="${cx}" y="${cy+6}" text-anchor="middle">${sl[0][0]}</text>`}
+ else sl.forEach(([l,k,deg])=>{const a1=a0+deg,r=Math.PI/180,x0=cx+R*Math.cos(a0*r),y0=cy+R*Math.sin(a0*r),x1=cx+R*Math.cos(a1*r),y1=cy+R*Math.sin(a1*r),am=(a0+a1)/2*r;
+  out+=`<path d="M${cx} ${cy}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${deg>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" style="fill:${C(k)};stroke:var(--card);stroke-width:3"/><text x="${(cx+R*.62*Math.cos(am)).toFixed(1)}" y="${(cy+R*.62*Math.sin(am)+6).toFixed(1)}" text-anchor="middle">${l}</text>`;a0=a1});
+ $('#pie').innerHTML=out;
+ $('#pieText').innerHTML=`<span class="tag">步驟 ${pst+1}/4</span><h3 style="margin-top:8px">${PIE[pst].h}</h3>${PIE[pst].p}`;
+ $('#pieDots').innerHTML=PIE.map((_,i)=>`<i class="${i===pst?'on':''}"></i>`).join('');
+ $('#pPrev').disabled=pst===0;$('#pNext').textContent=pst===3?'從頭再看':'下一步 →';
+}
+$('#pPrev').onclick=()=>{if(pst>0){pst--;drawPie()}};
+$('#pNext').onclick=()=>{pst=pst===3?0:pst+1;drawPie()};
+drawPie();
+
+/* ---------- 機關卡 ---------- */
+const ORG=[
+ {k:'pres',n:'總統',pos:'國家元首，對外代表中華民國',make:'人民直接選舉產生',term:'4年，連選得連任一次',job:['統率全國陸海空軍','依法公布法律、發布命令','發布緊急命令（10日內交立法院追認）','依法行使人事任命與提名權','決定國家安全大政方針','不信任案通過後，經行政院院長呈請，才能宣告解散立法院'],warn:'總統不能主動解散立法院，也不能質詢官員或審查預算。'},
+ {k:'xz',n:'行政院',pos:'我國最高行政機關（施政）',make:'院長由總統直接任命；副院長、各部會首長由院長提請總統任命',term:'憲法未規定院長任期',job:['依法規畫、執行政策與法律','督導所屬部會（內政、教育、經濟…）施政','編列預算、提出決算','向立法院提出施政報告並接受質詢','對窒礙難行的法律案、預算案、條約案提出覆議'],warn:'國中教育會考由行政院「教育部」負責，不是考試院。'},
+ {k:'lf',n:'立法院',pos:'我國最高立法機關（國會），代表人民監督政府',make:'立法委員由人民選舉；院長、副院長由立委互選',term:'立委4年，連選得連任（無次數限制）',job:['制定法律','審查中央政府總預算','質詢行政院官員','對總統提名的官員行使同意權','對總統、副總統提出彈劾案與罷免案','提出憲法修正案、領土變更案（交人民投票複決）','對行政院院長提出不信任案','追認緊急命令'],warn:'糾舉、糾正、彈劾「公務人員」是監察院的職權，不是立法院。'},
+ {k:'sf',n:'司法院',pos:'我國最高司法機關（審判）',make:'院長、副院長、大法官由總統提名，經立法院同意後任命',term:'大法官15位，任期8年',job:['憲法法庭（大法官組成）：解釋憲法、統一解釋法律及命令','憲法法庭：審理總統、副總統彈劾案','憲法法庭：審理政黨違憲解散案','各級法院：審判各種訴訟案件','懲戒法院：掌理公務人員懲戒'],warn:'一般法官通過國家考試任用；大法官則由總統提名、立法院同意。'},
+ {k:'ks',n:'考試院',pos:'我國最高考試機關（選拔人才）',make:'院長、副院長、考試委員由總統提名，經立法院同意後任命',term:'考試委員4年（補充，課本未列）',job:['考選部：公務人員考試、專門職業及技術人員考試','銓敘部：公務人員銓敘、撫卹、退休'],warn:'考試權從行政權獨立出來，是為了避免「濫用私人」。'},
+ {k:'jc',n:'監察院',pos:'我國最高監察機關（糾察、調查）',make:'院長、副院長、監察委員、審計長由總統提名，經立法院同意後任命',term:'監察委員6年（補充，課本未列）',job:['糾舉：公務人員違法失職需急速處分，送交其主管長官','彈劾：公務人員違法失職，移送懲戒法院','糾正：行政機關施政不當，促其改善','審計部：審核政府決算'],warn:'監察院不能彈劾總統、副總統與立委等民意代表。監察權從立法權獨立，為避免「國會專制」。'}];
+let oi=0;
+function drawOrg(){
+ $('#orgTabs').innerHTML=ORG.map((o,i)=>`<button class="${i===oi?'on':''}" style="--c:${C(o.k)}" data-o="${i}">${o.n}</button>`).join('');
+ const o=ORG[oi];const c=$('#orgCard');c.style.setProperty('--c',C(o.k));
+ c.innerHTML=`<h3>${o.n}</h3><dl><dt>定位</dt><dd>${o.pos}</dd><dt>產生方式</dt><dd>${o.make}</dd><dt>任期</dt><dd>${o.term}</dd><dt>職權</dt><dd><ul>${o.job.map(j=>`<li>${j}</li>`).join('')}</ul></dd></dl><div class="warn"><b>易錯提醒：</b>${o.warn}</div>`;
+}
+$('#orgTabs').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){oi=+b.dataset.o;drawOrg()}});
+drawOrg();
+
+/* ---------- 流程模擬 ---------- */
+const FLOW=[
+ {n:'覆議',s:[['lf','立法院通過法律案、預算案或條約案，送到行政院'],['xz','行政院認為「窒礙難行」'],['pres','經總統核可'],['xz','在決議送達後10日內，移請立法院覆議'],['lf','立法院在15日內以記名投票表決']],q:'是否有全體立委 1/2 以上決議「維持原案」？',y:[['xz','行政院院長應即接受該決議，照原案執行']],no:[['lf','原決議失效，行政院的意見被採納']],tip:'若立法院逾期未作成決議，原決議也失效。覆議是行政院制衡立法院的工具。'},
+ {n:'不信任案',s:[['lf','全體立委 1/3 以上連署，對行政院院長提出不信任案'],['lf','提出72小時後，在48小時內以記名投票表決']],q:'是否有全體立委 1/2 以上贊成？',y:[['xz','行政院院長應於10日內提出辭職'],['xz','並得同時呈請總統解散立法院'],['pres','總統諮詢立法院院長後，宣告解散立法院'],['ppl','60日內重新選舉立委，交給最新民意決定']],no:[['lf','一年內不得對同一位行政院院長再提不信任案']],tip:'總統是「被動」解散立法院：只有不信任案通過、行政院長呈請時才可以。'},
+ {n:'彈劾總統',s:[['lf','全體立委 1/2 以上提議'],['lf','全體立委 2/3 以上決議，提出彈劾案'],['sf','聲請司法院大法官組成的憲法法庭審理']],q:'憲法法庭判決彈劾成立？',y:[['pres','被彈劾人解除職務']],no:[['pres','繼續擔任原職']],tip:'彈劾看「有沒有違法失職」，由法院判；罷免看「民意還支不支持」，由人民投票。'},
+ {n:'罷免總統',s:[['lf','全體立委 1/4 提議'],['lf','全體立委 2/3 同意，提出罷免案'],['ppl','交由選舉人投票']],q:'選舉人總額過半數投票，且有效票過半數同意？',y:[['pres','罷免通過，總統解職']],no:[['pres','罷免不通過，繼續任職']],tip:'罷免案的最後決定權在人民手上，不在憲法法庭。'},
+ {n:'彈劾公務人員',s:[['jc','監察院調查發現公務人員違法或失職（例如法官收賄）'],['jc','監察委員2人以上提議，提案人以外的9位以上監察委員審查及決定'],['sf','移送司法院懲戒法院審理']],q:'懲戒法院認定應受懲戒？',y:[['sf','作出撤職、降級、減俸等懲戒']],no:[['sf','不受懲戒']],tip:'監察院彈劾的是「公務人員」；總統、副總統由立法院提出彈劾，民意代表不在監察院彈劾範圍。'},
+ {n:'預算與決算',s:[['xz','行政院編列中央政府總預算案'],['lf','立法院審查預算（替人民看緊荷包）'],['xz','行政院依通過的預算執行'],['xz','年度結束，行政院提出決算'],['jc','監察院審計部審核決算'],['lf','審計長將審核報告提出於立法院']],tip:'預算＝打算要花的錢（立法院審查）；決算＝已經花掉的錢（審計部審核）。'},
+ {n:'緊急命令',s:[['pres','國家遭遇緊急危難，或財政經濟上重大變故'],['xz','經行政院會議決議'],['pres','總統發布緊急命令'],['lf','發布後10日內提交立法院追認']],q:'立法院同意追認？',y:[['pres','緊急命令繼續有效']],no:[['pres','緊急命令立即失效']],tip:'緊急命令權很大，所以用立法院追認來牽制總統。'}];
+let fi=0,fstep=1,fpick=null;
+function drawFlow(){
+ $('#flowChips').innerHTML=FLOW.map((f,i)=>`<button class="chip${i===fi?' on':''}" data-f="${i}">${f.n}</button>`).join('');
+ const f=FLOW[fi],shown=f.s.slice(0,fstep),atEnd=fstep>=f.s.length;
+ let list=shown.slice(),q='';
+ if(atEnd&&f.q){if(fpick===null)q=`<p class="q">${f.q}</p><div class="row"><button class="btn" data-pick="y">是</button><button class="btn ghost" data-pick="n">否</button></div>`;else list=list.concat(fpick==='y'?f.y:f.no)}
+ const fin=atEnd&&(!f.q||fpick!==null);
+ $('#flowBox').innerHTML=`<h3>${f.n}</h3><ol class="flow">${list.map((x,i)=>`<li style="--c:${C(x[0])}" class="${i===list.length-1&&fin?'last':''}"><small>${N[x[0]].n}</small>${x[1]}</li>`).join('')}</ol>${q}${!atEnd?'<button class="btn" data-next>下一步 →</button>':''}${fin?`<div class="warn"><b>重點：</b>${f.tip}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-redo>再走一次${f.q?'（試另一個結果）':''}</button></div>`:''}`;
+}
+$('#flowChips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fi=+b.dataset.f;fstep=1;fpick=null;drawFlow()}});
+$('#flowBox').addEventListener('click',e=>{if(e.target.closest('[data-next]'))fstep++;else if(e.target.closest('[data-pick]'))fpick=e.target.closest('[data-pick]').dataset.pick;else if(e.target.closest('[data-redo]')){fstep=1;fpick=null}else return;drawFlow()});
+drawFlow();
+
+/* ---------- 易混淆 ---------- */
+const CMP=[
+ ['M1','權力 vs 權利','權力：政府依法行使的支配力量。權利：法律保障人民的利益。','力量屬政府，利益屬人民'],
+ ['M2','人治 vs 法治','兩者都可能有法律；差在法律由誰定、限制誰、標準穩不穩定。','看法律綁不綁得住統治者'],
+ ['M3','法治＝誰要守法','人民依法行事，政府也要依法行政。','天子犯法與庶民同罪'],
+ ['M18','消極權利 vs 積極權利','消極：國家不得侵害（住宅、言論）。積極：可向國家請求（補助、訴訟）。','「別管我」vs「請幫我」'],
+ ['M4','孟德斯鳩／孫中山／艾克頓','孟德斯鳩：三權分立。孫中山：五權分立。艾克頓：權力使人腐化。','孟三、孫五、艾腐化'],
+ ['M5','考試權 vs 監察權從哪來','考試權←行政權（防濫用私人）；監察權←立法權（防國會專制）。','考從行、監從立'],
+ ['M19','分權制衡的目的','避免政府濫權、保障人民權利；不是為了效率。','分權會變慢，但比較安全'],
+ ['M6','任命 vs 提名＋同意','行政院院長：總統直接任命。司法、考試、監察院的院長副院長、大法官、考委、監委、審計長：提名＋立法院同意。','行政院長免同意，三院都要'],
+ ['M16','大法官 vs 法官','大法官：提名＋同意，組成憲法法庭。一般法官：考試任用，在各級法院審判。','大法官管憲法，法官管案件'],
+ ['M14','考試院 vs 教育部','公務員考試、銓敘、退休撫卹→考試院。會考、學校教育→行政院教育部。','會考不歸考試院'],
+ ['M17','立法院 vs 監察院','立法院：立法、預算、質詢、同意權、不信任案。監察院：糾舉、糾正、彈劾公務人員、審計。','立法院管政策，監察院管官員'],
+ ['M7','彈劾 vs 罷免（總統）','彈劾：違法失職→立法院提出→憲法法庭審理。罷免：民意→立法院提出→選舉人投票。','彈劾找法院，罷免找人民'],
+ ['M8','監察院能彈劾誰','只有公務人員（含法官）。總統副總統由立法院彈劾；民意代表不在範圍。','監察院不碰總統和立委'],
+ ['M9','糾舉 vs 彈劾 vs 糾正','糾舉：公務人員，需急速處分，送主管長官。彈劾：公務人員，送懲戒法院。糾正：行政機關。','人→糾舉、彈劾；機關→糾正'],
+ ['M10','憲法法庭 vs 懲戒法院','憲法法庭：釋憲、總統彈劾、政黨違憲。懲戒法院：公務人員懲戒。','總統去憲法法庭，公務員去懲戒法院'],
+ ['M11','預算 vs 決算','預算：行政院編、立法院審查。決算：行政院提出、監察院審計部審核。','錢要花→立法院；錢花完→審計部'],
+ ['M12','覆議怎麼走','行政院→經總統核可→10日內移請立法院覆議→15日內表決，1/2維持原案則行政院接受。','行政院說「請再想想」'],
+ ['M13','不信任案怎麼走','1/3連署、1/2通過→行政院長10日內辭職，得呈請總統解散立法院；未通過一年內不得再提。','立法院說「請下台」，可能換來解散'],
+ ['M15','緊急命令','行政院會議決議→總統發布→10日內立法院追認，不同意立即失效。','十天內要立法院點頭']];
+$('#cmpBody').innerHTML=CMP.map(r=>`<tr id="c-${r[0]}"><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+/* ---------- 題庫 ---------- */
+let Z=null,pickSecs=new Set(SECS.map(s=>s.id));
+const L='ABCD';
+function quizSetup(){
+ const wrong=QS.filter(q=>S.att[q.id]&&!S.att[q.id].last);
+ $('#quizBox').innerHTML=`<h2>題庫練習</h2><p class="lede">一次一題，作答後立刻看解析。答錯時會提示你可能卡在哪個迷思。</p>
+ <div class="card"><b>選擇範圍</b><div class="chips" id="secPick">${SECS.map(s=>`<button class="chip${pickSecs.has(s.id)?' on':''}" data-s="${s.id}">${s.n}</button>`).join('')}</div>
+ <div class="row"><button class="btn red" data-go="pick">開始練習（${QS.filter(q=>pickSecs.has(q.sec)).length} 題）</button></div></div>
+ <div class="grid" style="margin-top:14px">
+  <div class="card"><h3>模擬段考</h3><p class="muted">全範圍隨機 20 題，最後看各節得分。</p><button class="btn" data-go="mock">開始模擬</button></div>
+  <div class="card"><h3>錯題本</h3><p class="muted">最近一次答錯的題目：${wrong.length} 題。</p><button class="btn" data-go="wrong"${wrong.length?'':' disabled'}>重練錯題</button></div>
+ </div>`;
+}
+function startQuiz(mode){
+ let list;
+ if(mode==='mock')list=shuffle(QS).slice(0,20);
+ else if(mode==='wrong')list=shuffle(QS.filter(q=>S.att[q.id]&&!S.att[q.id].last));
+ else list=shuffle(QS.filter(q=>pickSecs.has(q.sec)));
+ if(!list.length)return;
+ Z={list,i:0,res:[],ch:null,mode};drawQ();
+}
+function drawQ(){
+ const q=Z.list[Z.i],sec=SECS.find(s=>s.id===q.sec),ans=Z.ch!==null;
+ let fb='';
+ if(ans){const ok=Z.ch===q.a,m=q.m[Z.ch];fb=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'答對了！':'答錯了，正確答案是 ('+L[q.a]+')'}</b><p style="margin:.4em 0">${q.e}</p>${!ok&&m?`<p class="small" style="margin:0"><b>可能的迷思：</b>${MIS[m]} <a href="#c-${m}" data-cmp>看對照表</a></p>`:''}</div>
+ <div class="row" style="margin-top:14px"><button class="btn red" data-nextq>${Z.i===Z.list.length-1?'看結果':'下一題 →'}</button></div>`}
+ $('#quizBox').innerHTML=`<div class="row" style="justify-content:space-between"><span class="tag">${sec.n}</span><span class="muted small">第 ${Z.i+1} / ${Z.list.length} 題</span></div>
+ <div class="bar"><i style="width:${(Z.i+(ans?1:0))/Z.list.length*100}%"></i></div>
+ <p class="q">${q.q}</p><div class="qopts">${q.o.map((o,j)=>{let c='';if(ans){if(j===q.a)c=' right';else if(j===Z.ch)c=' wrong'}return `<button class="opt${c}" data-c="${j}"><b>(${L[j]})</b><span>${o}</span></button>`}).join('')}</div>${fb}
+ <p style="margin-top:18px"><button class="btn ghost" data-quit>結束練習</button></p>`;
+}
+function drawResult(){
+ const ok=Z.res.filter(r=>r.ok).length,mis={};
+ Z.res.forEach(r=>{if(!r.ok&&r.q.m[r.ch])mis[r.q.m[r.ch]]=(mis[r.q.m[r.ch]]||0)+1});
+ const bySec=SECS.map(s=>{const rs=Z.res.filter(r=>r.q.sec===s.id);return{s,n:rs.length,o:rs.filter(r=>r.ok).length}}).filter(x=>x.n);
+ const pts=Z.mode==='mock'?`<p class="muted">換算成 100 分：${Math.round(ok/Z.res.length*100)} 分</p>`:'';
+ $('#quizBox').innerHTML=`<h2>練習結果</h2><div class="stat">${ok} / ${Z.res.length}</div>${pts}
+ <div class="card" style="margin-top:14px"><b>各節表現</b>${bySec.map(x=>`<div style="margin-top:10px">${x.s.n}　<span class="muted">${x.o}/${x.n}</span><div class="bar"><i style="width:${x.o/x.n*100}%"></i></div></div>`).join('')}</div>
+ ${Object.keys(mis).length?`<div class="card" style="margin-top:14px"><b>這次踩到的迷思</b><ul>${Object.entries(mis).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li>${MIS[k]}（${v} 次）<a href="#c-${k}" data-cmp>對照表</a></li>`).join('')}</ul></div>`:''}
+ ${ok<Z.res.length?`<div class="card" style="margin-top:14px"><b>答錯的題目</b><ol>${Z.res.filter(r=>!r.ok).map(r=>`<li style="margin-bottom:8px">${r.q.q}<br><span class="muted small">你選 (${L[r.ch]})，正解 (${L[r.q.a]}) ${r.q.o[r.q.a]}</span></li>`).join('')}</ol></div>`:''}
+ <div class="row" style="margin-top:16px"><button class="btn red" data-back>回到題庫</button><a class="btn ghost" href="#report" style="text-decoration:none;display:inline-grid;place-items:center">看我的報告</a></div>`;
+ Z=null;
+}
+$('#quizBox').addEventListener('click',e=>{
+ const t=e.target;
+ const sp=t.closest('[data-s]');if(sp){const id=sp.dataset.s;if(pickSecs.has(id)){if(pickSecs.size>1)pickSecs.delete(id)}else pickSecs.add(id);quizSetup();return}
+ const g=t.closest('[data-go]');if(g){startQuiz(g.dataset.go);return}
+ if(t.closest('[data-back]')||t.closest('[data-quit]')){Z=null;quizSetup();return}
+ const c=t.closest('[data-c]');if(c&&Z&&Z.ch===null){Z.ch=+c.dataset.c;const q=Z.list[Z.i];Z.res.push({q,ch:Z.ch,ok:record(q,Z.ch)});drawQ();return}
+ if(t.closest('[data-nextq]')){if(Z.i<Z.list.length-1){Z.i++;Z.ch=null;drawQ()}else drawResult();window.scrollTo({top:0})}
+});
+document.querySelectorAll('[data-practice]').forEach(b=>b.addEventListener('click',()=>{pickSecs=new Set([b.dataset.practice]);location.hash='quiz';Z=null;quizSetup();startQuiz('pick')}));
+
+/* ---------- 報告 ---------- */
+let confirmReset=false;
+function drawReport(){
+ const tot=QS.length,done=QS.filter(q=>S.att[q.id]).length,ok=QS.filter(q=>S.att[q.id]&&S.att[q.id].last).length,mis={};
+ Object.values(S.att).forEach(r=>Object.entries(r.mis||{}).forEach(([k,v])=>mis[k]=(mis[k]||0)+v));
+ $('#reportBox').innerHTML=`<h2>我的學習報告</h2><p class="lede">依每題「最近一次」作答計算。學校 iPad 共用時，用完請按最下方的「換人使用」。</p>
+ <div class="grid"><div class="card"><div class="muted">已練習題數</div><div class="stat">${done}<span style="font-size:.45em">/${tot}</span></div></div><div class="card"><div class="muted">目前答對</div><div class="stat">${ok}</div></div><div class="card"><div class="muted">錯題本</div><div class="stat">${done-ok}</div></div></div>
+ <div class="card" style="margin-top:14px"><b>各節精熟度</b>${SECS.map(s=>{const x=secStat(s.id);return `<div style="margin-top:12px"><a href="#${s.id}">${s.n}</a>　<span class="muted small">作答 ${x.d}/${x.t}，答對 ${x.o}</span><div class="bar"><i style="width:${x.o/x.t*100}%"></i></div></div>`}).join('')}</div>
+ <div class="card" style="margin-top:14px"><b>最常卡住的迷思</b>${Object.keys(mis).length?`<ol>${Object.entries(mis).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`<li>${MIS[k]}（${v} 次）<a href="#c-${k}" data-cmp>對照表</a></li>`).join('')}</ol>`:'<p class="muted">還沒有紀錄，先去題庫練習吧。</p>'}</div>
+ <div class="row" style="margin-top:18px">${confirmReset?'<span>確定清除這台裝置的所有紀錄？</span><button class="btn red" data-reset-yes>確定清除</button><button class="btn ghost" data-reset-no>取消</button>':'<button class="btn ghost" data-reset-ask>換人使用（清除本機紀錄）</button>'}</div>`;
+}
+$('#reportBox').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-reset-ask]'))confirmReset=true;else if(t.closest('[data-reset-no]'))confirmReset=false;else if(t.closest('[data-reset-yes]')){S={att:{}};save();confirmReset=false}else return;drawReport()});
+
+/* ---------- 首頁路線 ---------- */
+function drawPath(){
+ const extra=[{id:'compare',n:'易混淆對照',d:'19 組考前必看的對照'},{id:'quiz',n:'題庫練習',d:`${QS.length} 題原創題・模擬段考・錯題本`}];
+ $('#pathCards').innerHTML=SECS.map(s=>{const x=secStat(s.id);return `<a href="#${s.id}"><div class="card"><span class="tag">${s.id[1]==='3'?'第3課':'第4課'}</span><h3 style="margin-top:8px">${s.n}</h3><p class="muted" style="margin:0">${s.d}</p><div class="meter"><i style="width:${x.o/x.t*100}%"></i></div><p class="small muted" style="margin:.4em 0 0">練習答對 ${x.o}/${x.t}</p></div></a>`}).join('')+
+ [{id:'__qm',n:'精熟練習（刷題機器）',d:'164 題題庫，同一題連對 2 次才算精熟'}].map(s=>`<a href="https://script.google.com/a/macros/syajh.tp.edu.tw/s/AKfycbzwpp3hhQNPt0zyprHryI3XscdKYVmj2FHQYSkLsH7lwgivF4Iv8NFOHXjVEdbKT3dn/exec" target="_blank" rel="noopener"><div class="card" style="border-color:var(--accent)"><h3>${s.n} ↗</h3><p class="muted" style="margin:0">${s.d}</p></div></a>`).join('')+
+ extra.map(s=>`<a href="#${s.id}"><div class="card"><h3>${s.n}</h3><p class="muted" style="margin:0">${s.d}</p></div></a>`).join('');
+}
+
+
+/* ---------- 路由 ---------- */
+const VIEWS=['home','s31','s32','s33','s41','s42','compare','quiz','report','teacher'];
+function route(){
+ let h=location.hash.slice(1);let target=null;
+ if(h.startsWith('c-')){target=h;h='compare'}
+ if(!VIEWS.includes(h)||!document.getElementById('v-'+h))h='home';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h&&!a.classList.contains('brand')));
+ if(h==='home')drawPath();
+ if(h==='report')drawReport();
+ if(h==='quiz'&&!Z)quizSetup();
+ if(h==='teacher'&&window.renderTeacher)window.renderTeacher();
+ if(target){const el=document.getElementById(target);if(el){el.scrollIntoView({block:'center'});el.style.outline='3px solid var(--accent)';setTimeout(()=>el.style.outline='',1800)}}
+ else window.scrollTo({top:0});
+ const on=document.querySelector('#nav a.on');if(on)on.scrollIntoView({inline:'nearest',block:'nearest'});
+}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+
+<div class="portal-foot"><a href="../">← 回三科入口</a>
+<p style="text-align:center;font-size:13px;color:#888;margin:0">本站供興雅國中學生自學使用。作答紀錄只存在這台裝置，不會上傳。</p></div>
+</body>
+</html>

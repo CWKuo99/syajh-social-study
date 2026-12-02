@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>社會科自學站｜興雅國中</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ee;--card:#fffdf8;--ink:#1c2230;--mute:#596071;--line:#ddd7c8}
+@media (prefers-color-scheme:dark){:root{--bg:#14161b;--card:#1d2027;--ink:#ebe8e0;--mute:#a7acb7;--line:#343945}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:40px 16px}
+h1{font:700 clamp(30px,5vw,44px)/1.2 "Noto Serif TC",serif;margin:0 0 6px}.sub{color:var(--mute);margin:0 0 20px}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 22px;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.who input{flex:1;min-width:140px;min-height:44px;font:inherit;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:600}
+.btn.red{background:#b8322a;border-color:#b8322a;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;min-height:200px;padding:22px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);color:inherit;text-decoration:none}
+.card:active{transform:scale(.98)}
+.tag{align-self:flex-start;padding:4px 12px;border-radius:99px;background:var(--c);color:#fff;font-weight:700;font-size:15px}
+.card h2{font:700 25px/1.25 "Noto Serif TC",serif;margin:14px 0 6px}.card p{color:var(--mute);margin:0 0 16px;flex:1}
+.go{display:flex;align-items:center;min-height:44px;font-weight:700;color:var(--c)}
+.tip{margin-top:28px;padding:14px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:15px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:8px 0 40px}
+</style></head><body><div class="wrap">
+<h1>社會科自學站</h1><p class="sub">八年級上學期 第二次段考｜選一科開始</p>
+<div class="who" id="who"></div>
+<div class="grid"><a class="card" href="civics/" style="--c:#b8322a"><span class="tag">公民</span><h2>誰管誰？政府權力</h2><p>第3課 政府與權力分立｜第4課 我國的中央政府</p><span class="go">開始自學 →</span></a><a class="card" href="history/" style="--c:#2f63a6"><span class="tag">歷史</span><h2>誰在何時？</h2><p>第3課 宋元時期的民族互動｜第4課 明清帝國與天朝體制</p><span class="go">開始自學 →</span></a><a class="card" href="geo/" style="--c:#17806f"><span class="tag">地理</span><h2>中國的產業與世界</h2><p>第3課 中國的產業發展與地區差異｜第4課 中國的經濟發展與全球關連</p><span class="go">開始自學 →</span></a></div>
+<p class="tip">每科都有：分節重點 → 互動操作 → 練習題 → 易混淆對照 → 我的報告。想刷更多題，進各科的「精熟練習」，要用學校帳號登入。<br>
+作答紀錄只存在這台 iPad 的瀏覽器裡，不會上傳。共用 iPad 用完請按上面的「換人使用」。</p>
+</div><footer>本站供興雅國中學生自學使用。</footer>
+<script>
+const KEYS=['civ8a-exam2-v1','hist8a-exam2-v1','geo8a-exam2-v1'],NK='ssp-user';let ask=false;
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function draw(){const n=get(NK)||'',has=KEYS.some(k=>get(k));const w=document.getElementById('who');
+ if(ask){w.innerHTML='<span>確定清除這台裝置上三科的所有作答紀錄？</span><button class="btn red" data-yes>確定清除</button><button class="btn" data-no>取消</button>';return}
+ w.innerHTML='<label for="nm">使用者</label><input id="nm" placeholder="輸入座號或名字（選填）" value="'+n.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')+'">'+
+  (has||n?'<button class="btn" data-ask>換人使用（清除紀錄）</button>':'');
+ document.getElementById('nm').addEventListener('change',e=>{set(NK,e.target.value.trim()||null);draw()})}
+document.getElementById('who').addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-ask]'))ask=true;else if(t.closest('[data-no]'))ask=false;
+ else if(t.closest('[data-yes]')){KEYS.forEach(k=>set(k,null));set(NK,null);ask=false}else return;draw()});
+window.addEventListener('pageshow',draw);draw();
+</script></body></html>
